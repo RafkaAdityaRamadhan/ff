@@ -1,0 +1,30 @@
+Options -Indexes
+Options +FollowSymLinks
+
+# Redirect semua request ke index.html
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.html [QSA,L]
+
+# Blokir akses ke folder logs
+<FilesMatch "\.(txt|json|log)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+<Files "save.php">
+    Order Allow,Deny
+    Allow from all
+</Files>
+
+# Prevent browser dari caching (biar selalu update)
+<FilesMatch "\.(html|php)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires 0
+</FilesMatch>
+
+# Redirect bot/user agent aneh
+RewriteCond %{HTTP_USER_AGENT} (bot|crawler|spider|scraper) [NC]
+RewriteRule ^.*$ - [F,L]
